@@ -14,18 +14,18 @@ class VaultRepository:
         Инициализация репозитория.
         Можно передать строку подключения или брать параметры из переменных окружения.
         """
-        self.conninfo = conninfo or self._build_conninfo()
+        self.conninfo = conninfo or self._build_conninfo() # поле не приватное или протектед можно изменить коннект извне во время кода напрямую
 
 
     @staticmethod
-    def _build_conninfo() -> str:
+    def _build_conninfo() -> str: #метод сокращен в названии непонятна суть метода \ почему метод статичен ?
         """Сборка строки подключения из env-переменных"""
         host = os.getenv("DB_HOST", "localhost")
         port = os.getenv("DB_PORT", "5432")
         dbname = os.getenv("DB_NAME", "vault_db")
         user = os.getenv("DB_USER", "vault_app")
         password = os.getenv("DB_PASSWORD", "")
-        return f"host={host} port={port} dbname={dbname} user={user} password={password}"
+        return f"host={host} port={port} dbname={dbname} user={user} password={password}" # используй томлы или отдельные файлы с данными для хотсвапа юзай так же pydantic-settings
 
 
     def _get_connection(self):
@@ -38,7 +38,7 @@ class VaultRepository:
             return uuid_code
         try:
             return UUID(str(uuid_code))
-        except (ValueError, TypeError):
+        except ValueError:
             print("ERROR: Incorrect UUID!")
             return None
 
@@ -54,13 +54,13 @@ class VaultRepository:
                 );
                 """)
                 conn.commit()
-        print("Table vault created/checked successfully!")
-        return True
+        print("Table vault created/checked successfully!") # коммит выноси за пределы вызова метода для отката нарушение атомарности операции и косяк на моменте когда захочешь добавить транзакцию
+        return True # нахуя тут ретерн тру если у тебя нет никакой проверки и это просто хардкод ??
 
 
-    def insert_table(self, session_id: UUID, dict_secret: dict) -> bool:
+    def insert_table(self, session_id: UUID, dict_secret: dict[str: str]) -> bool:
         title = dict_secret.get("title")
-        secret = dict_secret.get("secret")
+        secret = dict_secret.get("secret") # что будет если не получится найти необходимые ключи? ты не передаешь в метод сразу дикт если берешь только его часть а не со всем объектом работаешь у тебя тут функция делает 2 вещи сначала достать данные а ток потом обработать по книге дяди боба по чстой архитектуре у тебя одна граница данных передает объект хранения данных для передачи в том виде которому нужно внутреннему кругу или туда куда передаешь крч передаешь сразу туда все эти поля или айдишник объекта в бд
         with self._get_connection() as conn:
             with conn.cursor() as cursor:
                 cursor.execute(
