@@ -1,4 +1,3 @@
-"""FastAPI"""
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -8,7 +7,7 @@ from postgres import VaultRepository
 app = FastAPI(title="Vault - testing FastAPI")
 db = VaultRepository()
 db.create_table()
-db.create_config_table()  # Создаем таблицу конфигов для Zero-Knowledge
+db.create_config_table()
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,13 +21,11 @@ app.mount("/static", StaticFiles(directory="."), name="static")
 
 @app.get("/")
 async def serve_index():
-    return FileResponse("index.html")
+    return FileResponse("../frontend/index.html")
 
 @app.get("/auth")
 async def serve_auth():
-    return FileResponse("auth_page.html")
-
-# --- Конфигурация хранилища (Zero-Knowledge) ---
+    return FileResponse("../frontend/auth_page.html")
 
 @app.get("/api/config/get")
 async def get_config():
@@ -55,8 +52,6 @@ async def set_config(request: Request):
         return {"status": "success"}
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error))
-
-# --- Записи в хранилище (с клиентским шифрованием) ---
 
 @app.post("/api/write", status_code=201)
 async def write(request: Request):
